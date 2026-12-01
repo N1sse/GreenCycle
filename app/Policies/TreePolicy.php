@@ -42,4 +42,10 @@ class TreePolicy
     {
         return $user->id === $tree->user_id;
     }
+
+    // Solo el propietario puede cosechar su árbol.
+public function harvest(User $user, Tree $tree): bool
+{
+    return $user->id === $tree->user_id;
+}
 }
