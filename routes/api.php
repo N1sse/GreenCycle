@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\TreeCareController;
 use App\Http\Controllers\TreeController;
+use App\Http\Controllers\TreeHarvestController;
 use App\Http\Controllers\UseItemController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,7 +17,7 @@ Route::prefix('auth')->group(function () {
         ->middleware('auth:sanctum');
 });
 
-// ------------------ Tree Management ------------------
+// ------------------ Authenticated Routes ------------------
 Route::middleware('auth:sanctum')->group(function () {
 
     // ----------- Authenticated User -----------
@@ -31,9 +32,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/trees/{tree}', [TreeController::class, 'destroy']);
 
     // ----------- Tree Care -----------
-
     Route::post('/trees/{tree}/care', [TreeCareController::class, 'care']);
-});
 
-// ----------- Use Items -----------
-Route::post('/items/{item}/use', [UseItemController::class, 'use']);
+    // ----------- Tree Harvest -----------
+    Route::post('/trees/{tree}/harvest', [TreeHarvestController::class, 'harvest']);
+
+    // ----------- Use Items -----------
+    Route::post('/items/{item}/use', [UseItemController::class, 'use']);
+});
