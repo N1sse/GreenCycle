@@ -3,9 +3,9 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\TreeCareController;
 use App\Http\Controllers\TreeController;
+use App\Http\Controllers\UseItemController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UseItemController;
 
 // ------------------ Authentication Part ------------------
 Route::prefix('auth')->group(function () {
@@ -37,4 +37,3 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // ----------- Use Items -----------
 Route::post('/items/{item}/use', [UseItemController::class, 'use']);
-

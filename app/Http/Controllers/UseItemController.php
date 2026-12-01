@@ -16,7 +16,7 @@ class UseItemController extends Controller
     public function use(Request $request, Item $item): JsonResponse
     {
         // Comprobar que el usuario esté autenticado.
-        if (!$request->user()) {
+        if (! $request->user()) {
             return response()->json([
                 'message' => 'No estás autenticado.',
             ], 401);
@@ -57,7 +57,7 @@ class UseItemController extends Controller
                 ->first();
 
             // Comprobar que el usuario tenga el objeto.
-            if (!$inventory || $inventory->quantity < 1) {
+            if (! $inventory || $inventory->quantity < 1) {
                 return response()->json([
                     'message' => 'No tienes unidades disponibles de este objeto.',
                 ], 409);
@@ -65,10 +65,10 @@ class UseItemController extends Controller
 
             // Implementar el efecto de curación.
             if ($item->effect_type !== 'heal' || $item->duration_minutes !== null) {
-               return response()->json([
-                 'message' => 'Este tipo de objeto todavía no está implementado.',
-         ], 422);
-    }
+                return response()->json([
+                    'message' => 'Este tipo de objeto todavía no está implementado.',
+                ], 422);
+            }
 
             // Evitar utilizar el objeto si la salud ya está al máximo.
             if ($tree->health >= 100) {
