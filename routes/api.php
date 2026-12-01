@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\TreeCareController;
 use App\Http\Controllers\TreeController;
+use App\Http\Controllers\TreeHarvestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +33,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // ----------- Tree Care -----------
 
     Route::post('/trees/{tree}/care', [TreeCareController::class, 'care']);
+
+    // ----------- Tree Harvest -----------
+
+    Route::post('/trees/{tree}/harvest', [TreeHarvestController::class, 'harvest']);
 });
