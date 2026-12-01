@@ -111,14 +111,15 @@ class HarvestTest extends TestCase
             'coins' => 50,
         ]);
     }
+
     public function test_guest_cannot_harvest_a_tree(): void
-{
-    $tree = Tree::factory()->create([
-        'status' => 'MATURE',
-    ]);
+    {
+        $tree = Tree::factory()->create([
+            'status' => 'MATURE',
+        ]);
 
-    $response = $this->postJson("/api/trees/{$tree->id}/harvest");
+        $response = $this->postJson("/api/trees/{$tree->id}/harvest");
 
-    $response->assertStatus(401);
-}
+        $response->assertStatus(401);
+    }
 }
