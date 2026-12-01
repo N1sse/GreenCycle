@@ -64,11 +64,11 @@ class UseItemController extends Controller
             }
 
             // Implementar el efecto de curación.
-            if ($item->effect_type !== 'heal') {
-                return response()->json([
-                    'message' => 'Este tipo de objeto todavía no está implementado.',
-                ], 422);
-            }
+            if ($item->effect_type !== 'heal' || $item->duration_minutes !== null) {
+               return response()->json([
+                 'message' => 'Este tipo de objeto todavía no está implementado.',
+         ], 422);
+    }
 
             // Evitar utilizar el objeto si la salud ya está al máximo.
             if ($tree->health >= 100) {

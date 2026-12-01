@@ -272,5 +272,39 @@ class UseItemTest extends TestCase
         $this->assertEquals(60, $tree->health);
         $this->assertEquals(0, $inventory->quantity);
     }
+
+    // 10. No permitir usar curaciones con duración temporal.
+public function test_user_cannot_use_healing_item_with_duration(): void
+{
+    $user = User::factory()->create();
+
+    $item = Item::factory()->create([
+        'effect_type' => 'heal',
+        'duration_minutes' => 30,
+    ]);
+
+    $tree = Tree::factory()->create([
+        'user_id' => $user->id,
+        'health' => 60,
+    ]);
+
+    $inventory = Inventory::factory()->create([
+        'user_id' => $user->id,
+        'item_id' => $item->id,
+        'quantity' => 2,
+    ]);
+
+    $this->actingAs($user, 'sanctum')
+        ->postJson("/api/items/{$item->id}/use", [
+            'tree_id' => $tree->id,
+        ])
+        ->assertStatus(422);
+
+    $tree->refresh();
+    $inventory->refresh();
+
+    $this->assertEquals(60, $tree->health);
+    $this->assertEquals(2, $inventory->quantity);
+}
  
 }
