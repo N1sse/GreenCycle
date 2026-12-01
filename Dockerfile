@@ -3,7 +3,7 @@
 # ============================================
 # ETAPA 1: Construcción de assets frontend
 # ============================================
-FROM node:22-bookworm-slim AS assets
+FROM node:26-bookworm-slim AS assets
 WORKDIR /app
 
 # Instalar dependencias (caché separado del código fuente)
@@ -35,7 +35,7 @@ RUN composer install \
 # ============================================
 # ETAPA 3: Imagen final de la aplicación
 # ============================================
-FROM dunglas/frankenphp:1-php8.4-bookworm AS application
+FROM dunglas/frankenphp:1-php8.5-bookworm AS application
 WORKDIR /app
 
 # Configurar PHP y extensiones (no depende del código, se cachea)
