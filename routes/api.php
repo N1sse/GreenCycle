@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\TreeCareController;
 use App\Http\Controllers\TreeController;
 use App\Http\Controllers\TreeHarvestController;
@@ -39,4 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ----------- Use Items -----------
     Route::post('/items/{item}/use', [UseItemController::class, 'use']);
+
+    // ----------- Shop -----------
+    Route::get('/items', [ItemController::class, 'index']);
+
+    // ----------- Inventory -----------
+    Route::get('/inventory', [InventoryController::class, 'index']);
+
+    // ----------- Purchase -----------
+    Route::post('/items/{item}/purchase', [PurchaseController::class, 'store']);
 });
