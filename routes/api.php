@@ -5,6 +5,7 @@ use App\Http\Controllers\TreeCareController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UseItemController;
 
 // ------------------ Authentication Part ------------------
 Route::prefix('auth')->group(function () {
@@ -33,3 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/trees/{tree}/care', [TreeCareController::class, 'care']);
 });
+
+// ----------- Use Items -----------
+Route::post('/items/{item}/use', [UseItemController::class, 'use']);
+
