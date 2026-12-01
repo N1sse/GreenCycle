@@ -71,12 +71,13 @@ Ejemplo:
 | 409 | La salud ya está al máximo |
 | 422 | Tipo de efecto todavía no implementado |
 | 422 | Datos de entrada inválidos |
+| 422 | Objeto de curación con duración temporal |
 
 ## Pruebas
 
 Archivo: `tests/Feature/UseItemTest.php`
 
-Se comprueban nueve escenarios:
+Se comprueban diez escenarios:
 
 - Uso exitoso de un objeto de curación.
 - Uso sin existencias.
@@ -87,5 +88,6 @@ Se comprueban nueve escenarios:
 - Rechazo de usuarios no autenticados.
 - Rechazo de efectos no implementados.
 - Rechazo cuando la cantidad del inventario es cero.
+- Rechazo de objetos de curación con duración temporal.
 
-**Resultado:** 9 pruebas aprobadas y 27 assertions.
+**Resultado:** 10 pruebas aprobadas y 30 assertions.
