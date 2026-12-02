@@ -58,6 +58,9 @@ This sprint focused on the Laravel backend: the data model, Sanctum authenticati
 | 02/11/2026 | `b83fe56` | updating the commit history for Sprint 2 | N1sse |
 | 02/11/2026 | `a76be8d` | updating imgs | N1sse |
 | 02/11/2026 | `041a728` | changing the name of the pics | N1sse |
+| 02/11/2026 | `56fb915` | commit history and pics | N1sse |
+| 02/11/2026 | `1619866` | modify the path of the pic | N1sse |
+| 02/11/2026 | `e9d4f4b` | Merge pull request #5 from N1sse/docs | N1sse |
 
 
 ### Sprint 2 verification
@@ -75,6 +78,61 @@ php artisan route:list --path=api
 - **Registered API routes:** 9.
 
 These results document the local verification performed for the integrated backend; they do not imply that every historical commit passed its individual CI checks.
+
+---
+
+## 🌱 Sprint 3
+
+This sprint implemented harvesting, healing item use, catalog and inventory queries, purchases with idempotency keys, production reference seeding, deployment configuration, and updated documentation.
+
+The following entries reproduce the commit messages and dates grouped in the supplied GitHub history. Commits are listed from oldest to newest within this sprint.
+
+| Date | Hash | Commit message | Author |
+|------|------|----------------|--------|
+| 30/11/2026 | `adfd418` | Add tree harvest functionality | Gaby683 |
+| 30/11/2026 | `7a9c5a4` | Add item usage functionality | Gaby683 |
+| 30/11/2026 | `db56548` | feat: add item catalog and repeatable database seeding | N1sse |
+| 30/11/2026 | `0814ebc` | Add guest harvest test | Gaby683 |
+| 30/11/2026 | `bf8be20` | Validate healing item duration | Gaby683 |
+| 30/11/2026 | `6227c5f` | Update use items documentation | Gaby683 |
+| 30/11/2026 | `7696f04` | Apply Laravel Pint formatting | Gaby683 |
+| 01/12/2026 | `64f7cbf` | Apply Laravel Pint formatting | Gaby683 |
+| 01/12/2026 | `d5ce65a` | fix: align item factory with heal catalog | N1sse |
+| 01/12/2026 | `a60d1fb` | Merge pull request #6 from N1sse/feature/gabriela-harvest | N1sse |
+| 01/12/2026 | `df950f1` | Merge branch 'develop' into feature/use-items | N1sse |
+| 01/12/2026 | `b1ac082` | Merge pull request #7 from N1sse/feature/use-items | N1sse |
+| 01/12/2026 | `80ca2fb` | Merge branch 'develop' into feature/database | N1sse |
+| 01/12/2026 | `e107d96` | Merge pull request #8 from N1sse/feature/database | N1sse |
+| 01/12/2026 | `a5b3fa3` | feat: add shop purchases and inventory endpoints | N1sse |
+| 01/12/2026 | `b72f4ba` | Merge pull request #9 from N1sse/feature/shop | N1sse |
+| 01/12/2026 | `1dbcc5d` | chore: align deployment runtimes and configure GreenCycle service | N1sse |
+| 01/12/2026 | `fda6a68` | Merge pull request #10 from N1sse/chore/deployment-config | N1sse |
+| 01/12/2026 | `aeac738` | fix: seed reference data during deployment | N1sse |
+| 01/12/2026 | `3d26a8a` | Merge pull request #11 from N1sse/chore/production-seeding | N1sse |
+| 02/12/2026 | `b0304a6` | docs: update README for Sprint 3 delivery | N1sse |
+| 02/12/2026 | `d1bd2bc` | Merge remote-tracking branch 'origin/main' into docs | N1sse |
+| 02/12/2026 | `e530b90` | Merge pull request #12 from N1sse/docs | N1sse |
+
+### Sprint 3 production verification
+
+On December 2, 2026, manual requests against the Render application exercised all 14 API endpoints.
+
+The recorded checks included:
+
+- Registration, login, and authenticated user retrieval.
+- Catalog and inventory queries.
+- Tree planting, listing, retrieval, and care.
+- Rejection of harvesting an active tree.
+- Successful harvesting and rejection of a repeated harvest.
+- Purchase and retry using the same idempotency key.
+- Confirmation that the purchase retry preserved the coin balance and inventory quantity.
+- Healing item use and inventory consumption.
+- Tree deletion.
+- Logout followed by HTTP 401 when reusing the revoked token.
+
+Specific test conditions were prepared manually in Neon: a mature tree for harvesting and an active tree with health 70 for healing. These preparations do not demonstrate automatic growth or health deterioration.
+
+The GitHub history remains the authoritative source for later commits and their CI results. This log records the history reviewed through commit `e530b90`.
 
 ---
 
