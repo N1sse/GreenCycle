@@ -14,12 +14,8 @@ class ItemFactory extends Factory
         return [
             'name' => fake()->words(2, true),
             'price' => fake()->numberBetween(10, 100),
-            'effect_type' => 'example',
-            'duration_minutes' => fake()->randomElement([
-                null,
-                30,
-                60,
-            ]),
+            'effect_type' => 'heal',
+            'duration_minutes' => null,
         ];
     }
 }

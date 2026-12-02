@@ -16,6 +16,7 @@ class Purchase extends Model
         'quantity',
         'unit_price',
         'total',
+        'idempotency_key',
     ];
 
     public const UPDATED_AT = null;
