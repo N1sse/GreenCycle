@@ -41,6 +41,9 @@ php artisan package:discover --ansi
 
 echo "Running database migrations..."
 php artisan migrate --force
+echo "Seeding production reference data..."
+php artisan db:seed --class=SeedTypeSeeder --force
+php artisan db:seed --class=ItemSeeder --force
 
 echo "Optimizing Laravel..."
 php artisan optimize
