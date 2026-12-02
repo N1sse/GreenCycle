@@ -1,41 +1,57 @@
 <p align="center">
-  <!-- Graphic identifier for docs and GitHub -->
   <img src="docs/imgs/gcycle_white.png" alt="GreenCycle Logo" width="300">
 </p>
 
 # GreenCycle
 
-**GreenCycle** is a gamified web application where users manage a personal virtual greenhouse and a collection of digital trees.
+**GreenCycle** is a gamified application where users manage a personal virtual greenhouse and grow digital trees.
 
-Users can plant and view their own trees while the system progressively incorporates growth, health, time-based mechanics, harvesting, virtual currency, inventory, and a virtual shop.
+Users can plant and care for trees, harvest mature trees to earn coins, purchase items, and use healing items from their inventory.
 
 ---
 
 <p align="center">
-  <!-- Graphic identifier used as a visual transition -->
   <img src="docs/imgs/gcycle_color.png" alt="GreenCycle Color Logo" width="300">
 </p>
 
----
+## 🌱 Current Scope — Sprint 3
 
-## 🌱 Current Scope — Sprint 2
-
-Sprint 2 focuses on the **Laravel backend** for GreenCycle's virtual greenhouse. The application provides authentication, tree planting and retrieval, and server-side tree care with ownership checks, cooldowns, health recovery, level progression, and maturity.
+Sprint 3 provides a Laravel API deployed on Render and connected to Neon PostgreSQL.
 
 The current implementation includes:
 
 - Registration, login, and logout using Laravel Sanctum tokens.
-- Protected API endpoints and access limited to each user's own trees.
-- Planting trees, listing owned trees, viewing tree details, and deleting owned trees.
-- Caring for an active tree using server-controlled rules:
-  - One care action every **60 minutes**.
-  - **+20 health**, capped at 100.
-  - **+1 progress** per valid care; a level increase after **5 cares**, then progress resets to 0.
-  - `MATURE` status at level **10**; `DEAD` and `MATURE` trees cannot be cared for.
-- Eloquent models, migrations, factories, and relationships for users, seed types, trees, items, inventory, purchases, and active effects.
-- Automated feature tests covering tree care, authorization, authentication, and data relationships.
+- Protected API routes and ownership checks.
+- Planting, listing, viewing, and deleting owned trees.
+- Tree care with a 60-minute cooldown.
+- Health recovery of 20 points per valid care, capped at 100.
+- One progress point per valid care.
+- One level increase after five cares, resetting progress to zero.
+- Tree maturity at level 10.
+- Harvesting mature trees once to receive coins.
+- An item catalog and personal inventory.
+- Purchases that deduct coins and add inventory units.
+- Purchase retry protection using UUID idempotency keys.
+- Immediate healing items that restore 20 health points and consume one inventory unit.
+- Database transactions and row locks for care, harvesting, purchases, and item use.
+- Automated tests and manual production API tests.
 
-> **Outside Sprint 2 scope:** Fetch-based frontend integration, Laravel Scheduler, automatic health deterioration, harvesting, purchasing items, applying/expiring item effects, and full virtual shop functionality. Database structures for future features do not mean their business workflows are complete.
+A frontend is optional for this delivery.
+
+Automatic health deterioration, scheduled effects, and item effects other than immediate healing are not implemented.
+
+## Public Application
+
+| Resource | Location |
+|---|---|
+| Repository | https://github.com/N1sse/GreenCycle |
+| Evaluation branch | `main` |
+| Public application | https://greencycle-7b8t.onrender.com |
+| Health check | https://greencycle-7b8t.onrender.com/up |
+| Production database | Neon `production` |
+| Local development database | Neon `development` |
+
+The application exposes an API. Protected endpoints require an authentication token; opening their URLs in a browser does not automatically provide one.
 
 ---
 
@@ -43,125 +59,204 @@ The current implementation includes:
 
 | Area | Technologies |
 |---|---|
-| **Backend** | PHP 8.3+ (PHP 8.5 used in CI) · Laravel 13 · Composer 2 |
-| **Authentication** | Laravel Sanctum |
-| **Frontend tooling** | Blade · HTML5 · CSS3 · JavaScript · Vite (Fetch integration is not required in Sprint 2) |
-| **Node Environment** | Node.js 26 · npm |
-| **Database** | PostgreSQL · Neon |
-| **Testing** | PHPUnit · SQLite in memory |
-| **Local Environment** | Laravel Herd |
-| **Version Control** | Git · GitHub |
-| **Code Quality** | Laravel Pint |
-| **Continuous Integration** | GitHub Actions |
-| **Deployment** | Render |
+| Backend | Laravel 13, PHP, Composer 2 |
+| Authentication | Laravel Sanctum |
+| Frontend tooling | Blade, HTML, CSS, JavaScript, Vite |
+| Node environment | Node.js 26 and npm |
+| Production database | PostgreSQL hosted on Neon |
+| Automated testing | PHPUnit and SQLite in memory |
+| Local environment | Laravel Herd or the PHP development server |
+| Version control | Git and GitHub |
+| Code quality | Laravel Pint |
+| Continuous integration | GitHub Actions |
+| Deployment | Render, Docker, FrankenPHP, and Caddy |
 
-> Docker and a local PostgreSQL installation are not required for local development.
+CI uses PHP 8.5. Use PHP 8.5 locally to match the CI environment and installed dependencies.
+
+Docker is used for deployment and the CI image build. It is not required to run the application locally with Herd.
 
 ---
 
 ## 📁 Project Structure
 
-Laravel is located **directly at the repository root**, not in `backend/greencycle/`.
+Laravel is located directly at the repository root.
 
-| Directory / file | Purpose |
+| Directory or file | Purpose |
 |---|---|
-| `app/Models/` | Eloquent entities and relationships |
-| `app/Http/Controllers/` | Authentication, tree management, and tree care |
-| `app/Policies/` | Authorization rules |
+| `app/Models/` | Eloquent models and relationships |
+| `app/Http/Controllers/` | Authentication, trees, harvesting, catalog, inventory, purchases, and item use |
+| `app/Http/Requests/` | Request validation classes |
+| `app/Http/Resources/` | API response resources |
+| `app/Policies/` | Ownership and authorization rules |
 | `database/migrations/` | Database schema |
-| `database/factories/`, `database/seeders/` | Test data and initial seed types |
-| `routes/api.php` | API endpoint definitions |
+| `database/factories/` | Data factories for tests |
+| `database/seeders/` | Reference seed types and catalog items |
+| `routes/api.php` | API routes |
 | `tests/Feature/` | Automated feature tests |
-| `docs/` | Sprint documentation, records, and images (`docs/imgs/`) |
-| `resources/`, `public/` | Frontend assets and public files |
-| `.github/workflows/ci.yml` | Automated quality checks |
+| `docs/` | Sprint documentation and development records |
+| `docs/imgs/` | Project images and logos |
+| `resources/`, `public/` | Application views and assets |
+| `scripts/render-start.sh` | Production startup, migrations, and reference seeding |
+| `Dockerfile` | Production image definition |
+| `Caddyfile` | Web server configuration |
+| `render.yaml` | Render deployment configuration |
+| `.github/workflows/ci.yml` | Quality checks and Docker image build |
 
 ---
 
-## API — Sprint 2
+## API — Sprint 3
 
-Authentication is handled by **Laravel Sanctum**. Only registration and login are public; all other routes require a valid authenticated session/token.
+Production base URL:
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/api/auth/register` | Create a user account |
-| `POST` | `/api/auth/login` | Log in and obtain a token |
-| `POST` | `/api/auth/logout` | Revoke the current token |
-| `GET` | `/api/user` | Retrieve the authenticated user |
-| `GET` | `/api/trees` | List owned trees |
-| `POST` | `/api/trees` | Plant a tree using `seed_type_id` |
-| `GET` | `/api/trees/{tree}` | View an owned tree |
-| `DELETE` | `/api/trees/{tree}` | Delete an owned tree |
-| `POST` | `/api/trees/{tree}/care` | Apply the tree care rules |
+```text
+https://greencycle-7b8t.onrender.com
+```
 
-Tree-related operations check resource ownership. A care attempt on another user's tree returns **403 Forbidden**; an invalid cooldown returns **409 Conflict** with `next_care_at`. Terminal tree statuses cannot be cared for. A valid care returns the updated tree with **200 OK**.
+Only registration and login are public. The remaining API endpoints require a valid Laravel Sanctum token.
 
-The client cannot override internal tree properties such as `level`, `progress`, `health`, `status`, or timestamps. These values are managed on the server.
+| Method | Endpoint | Purpose | Success |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register an account and obtain a token | 201 |
+| POST | `/api/auth/login` | Log in and obtain a token | 200 |
+| GET | `/api/user` | Retrieve the authenticated user | 200 |
+| GET | `/api/items` | List catalog items | 200 |
+| GET | `/api/inventory` | List the user's inventory | 200 |
+| POST | `/api/trees` | Plant a tree | 201 |
+| GET | `/api/trees` | List owned trees | 200 |
+| GET | `/api/trees/{tree}` | Retrieve an owned tree | 200 |
+| POST | `/api/trees/{tree}/care` | Care for an active tree | 200 |
+| POST | `/api/trees/{tree}/harvest` | Harvest a mature tree | 200 |
+| POST | `/api/items/{item}/purchase` | Purchase an item | 201, or 200 for a matching retry |
+| POST | `/api/items/{item}/use` | Use an inventory item on an owned tree | 200 |
+| DELETE | `/api/trees/{tree}` | Delete an owned tree | 200 |
+| POST | `/api/auth/logout` | Revoke the current token | 200 |
 
-**Detailed tree API and business rules:** [`docs/sprint2-trees.md`](docs/sprint2-trees.md).
+Replace `{tree}` and `{item}` with actual resource IDs.
 
-> **Model note:** The original Sprint 1 dictionary named `ACTIVE_EFFECTS.starts_at` and included an optional `status` field. The Sprint 2 implementation currently uses `started_at` and does not include that `status` column. This is a schema difference to review, not an implemented effect-expiration feature.
+### Request headers
+
+All API requests should include:
+
+```text
+Accept: application/json
+```
+
+Requests with a JSON body should also include:
+
+```text
+Content-Type: application/json
+```
+
+Protected endpoints require:
+
+```text
+Authorization: Bearer <TOKEN>
+```
+
+Replace `<TOKEN>` with the token returned by registration or login.
+
+### Required request fields
+
+| Operation | Required body fields |
+|---|---|
+| Register | `name`, `email`, `password`, `password_confirmation` |
+| Login | `email`, `password` |
+| Plant a tree | `seed_type_id` |
+| Purchase an item | `quantity`, `idempotency_key` |
+| Use an item | `tree_id` |
+
+The remaining endpoints do not require body fields. There are no optional request fields in the operations listed above.
+
+Registration requires a unique valid email, a name of at most 255 characters, and a password of at least eight characters matching `password_confirmation`. The email must also be at most 255 characters.
+
+For purchases, `quantity` must be an integer between 1 and 100, and `idempotency_key` must be a valid UUID.
+
+For planting, `seed_type_id` must reference an existing seed type. For item use, `tree_id` must be an integer referencing an existing tree owned by the authenticated user.
+
+### Business rules
+
+**Tree care**
+
+- Only owned trees can be cared for.
+- Trees in `DEAD`, `MATURE`, or `HARVESTED` status cannot receive care.
+- A valid care restores 20 health points, capped at 100.
+- Each care adds one progress point.
+- Five progress points increase the level by one and reset progress to zero.
+- Reaching level 10 changes the status to `MATURE`.
+- A successful care sets the next care time 60 minutes later.
+
+**Harvesting**
+
+- Only owned trees in `MATURE` status can be harvested.
+- The reward comes from the seed type's `harvest_reward`.
+- A successful harvest sets `harvested_at`, changes the status to `HARVESTED`, and credits the user's coins.
+- Repeating the harvest returns 409 and does not grant another reward.
+
+**Purchases**
+
+- The user must have enough coins.
+- The server calculates the total using the current catalog price.
+- The purchase records the historical unit price and total.
+- The purchased quantity is added to the user's inventory.
+- Repeating the same purchase with the same idempotency key returns the original purchase.
+- Reusing the key with a different item or quantity returns 409.
+- Generate a new key only for a new intentional purchase.
+
+**Item use**
+
+- The user must own the target tree and have inventory available.
+- Trees in `DEAD`, `MATURE`, or `HARVESTED` status cannot receive items.
+- The implemented item effect is immediate healing: `heal` with no duration.
+- Healing restores 20 health points, capped at 100.
+- A tree already at full health cannot consume a healing item.
+- Each successful use consumes one inventory unit.
+
+Item use does not accept an idempotency key. A second valid request may consume another unit if stock remains and the tree is still below full health.
+
+### Important error codes
+
+| Code | Meaning |
+|---|---|
+| 401 | Missing, invalid, or revoked authentication token; invalid login credentials |
+| 403 | Attempt to access or modify another user's tree |
+| 404 | Requested route-bound resource does not exist |
+| 409 | Conflict with the current state, cooldown, balance, inventory, or purchase key |
+| 422 | Validation failure or unsupported item effect |
+
+An invalid `seed_type_id` or `tree_id` in the request body produces a validation error with status 422.
+
+The complete endpoint examples and recorded production responses are included in the Sprint 3 API document submitted with the project.
+
+Additional repository documentation:
+
+- [Tree management and care](docs/sprint2-trees.md)
+- [Harvesting](docs/sprint3-harvest.md)
+- [Item use](docs/sprint3-use-items.md)
 
 ---
 
 ## 👥 Team & Collaboration
 
-GreenCycle is developed collaboratively by:
+GreenCycle is developed by:
 
-- **Gabriela Calderón Benavides** — C31405
-- **Denisse Ramírez Villarreal** — C06398
+- **Gabriela Calderón Benavides — C31405**
+- **Denisse Ramírez Villarreal — C06398**
 
-Both team members participate in project planning, data modeling, authentication and authorization decisions, API definition, interface development, documentation, testing, and review of each Sprint delivery.
+The team collaborates on implementation, data modeling, API design, testing, documentation, and review.
 
----
-
-## Resources & Attribution
-
-External resources, references, libraries, and AI-assisted tools used during the project will be declared when required by the course.
-
-The development team remains responsible for the implementation, testing, project decisions, and technical explanations.
-
----
-
-## Project Status
-
-**Sprint 2 — Backend implementation integrated in `develop`.**
-
-The latest shared verification of `develop` reports **43 passing tests (127 assertions)** and **Laravel Pint passing across 63 files**. This verifies the currently implemented backend behavior; it does not establish that every planned future feature or frontend workflow is complete.
-
----
-
-## Git Workflow
-
-GreenCycle uses Git and GitHub for version control.
-
-The project follows this branch workflow:
+### Git workflow
 
 | Branch | Purpose |
 |---|---|
-| `main` | Stable and approved versions of the project |
-| `develop` | Integration of completed Sprint work |
-| `feature/*` | Development of individual features |
-| `docs/*` | Documentation changes |
-| `fix/*` | Corrections and bug fixes |
+| `main` | Final version for evaluation and production deployment |
+| `develop` | Integration of completed work |
+| `feature/*` | Feature development |
+| `docs` | Documentation updates |
+| `fix` or `fix/*` | Existing correction branches |
 
-Sprint 2 features are integrated in `develop` through Pull Requests.
+Changes are prepared on working branches and integrated through pull requests. The version selected for evaluation must be integrated into `main`.
 
-After final review, an approved Sprint version can be merged into `main` and identified by a commit, tag, or GitHub release.
-
----
-
-## 📜 Development Records
-
-Detailed Sprint documentation and development records are maintained in the `docs/` directory.
-
-Relevant commits and development progress can be found in:
-
-```text
-docs/Commits.md
-```
-
-The complete Git history remains available directly in the GitHub repository.
+Development records are maintained in [docs/Commits.md](docs/Commits.md). The complete history is available in GitHub.
 
 ---
 
@@ -169,354 +264,308 @@ The complete Git history remains available directly in the GitHub repository.
   <img src="docs/imgs/gc_divider.png" alt="GreenCycle divider" width="800">
 </p>
 
----
+## ⚙️ Local Installation
 
-# Getting Started
+Run the following commands from the repository root, where `artisan`, `composer.json`, and `package.json` are located.
 
-The commands below are executed **from the `GreenCycle/` repository root**, where `artisan`, `composer.json`, `package.json`, and `.env.example` are located. No `backend/greencycle/` subdirectory is used.
-
----
-
-# ⚙️ Installation
-
-## 1. Clone the Repository
-
-Open a terminal and run:
+### 1. Clone the final evaluation branch
 
 ```powershell
 git clone https://github.com/N1sse/GreenCycle.git
 Set-Location GreenCycle
+git switch main
+git pull --ff-only origin main
 ```
 
-To work with the integrated Sprint 2 version:
+For development changes, switch to the appropriate working branch before editing.
 
-```powershell
-git checkout develop
-git pull --ff-only origin develop
-```
+### 2. Configure PHP and Node.js
 
----
-
-## 2. Locate the Laravel Project
-
-The repository root already contains the application:
-
-```text
-GreenCycle/
-├── artisan
-├── composer.json
-├── package.json
-├── .env.example
-├── app/
-├── database/
-├── routes/
-└── tests/
-```
-
-All subsequent Composer, npm, Artisan, and Herd commands are run here.
-
----
-
-## 3. Configure Laravel Herd
-
-GreenCycle can be served using Laravel Herd. If your project is already inside Herd’s parked directory, linking it again may not be necessary.
-
-If PHP 8.5 is installed through Herd, you can select it for this project:
+If PHP 8.5 is installed through Herd:
 
 ```powershell
 herd isolate 8.5
 ```
 
-Register the Laravel application with Herd:
-
-```powershell
-herd link greencycle
-```
-
-GreenCycle will then be available locally at:
-
-```text
-http://greencycle.test
-```
-
-> Alternatively, serve the application with `php artisan serve` if Herd is unavailable.
-
----
-
-## 4. Select the Node.js Version
-
-GreenCycle uses Node.js 26.
-
-The project includes a `.nvmrc` file containing the required Node.js version.
-
-Run:
+Use Node.js 26:
 
 ```powershell
 nvm use 26
-```
-
-Verify the active version:
-
-```powershell
 node -v
+php -v
 ```
 
-The version should correspond to the version declared in `.nvmrc` (currently 26).
-
----
-
-## 5. Install Dependencies
-
-Install PHP dependencies:
+### 3. Install dependencies
 
 ```powershell
 composer install
-```
-
-Install frontend dependencies:
-
-```powershell
 npm.cmd ci
 ```
 
-> If PowerShell blocks `npm.ps1` because of the execution policy, use `npm.cmd` instead of `npm`.
+On Windows, `npm.cmd` avoids PowerShell execution-policy issues with `npm.ps1`.
 
----
+### 4. Create the local environment file
 
-## 6. Create the Environment File
-
-The `.env.example` file is located at the repository root.
-
-Create the local `.env` file from `.env.example`:
+For a fresh installation:
 
 ```powershell
 Copy-Item .env.example .env
-```
-
-Generate the Laravel application key:
-
-```powershell
 php artisan key:generate
 ```
 
-The generated `APP_KEY` is automatically stored in the local `.env` file.
+Do not overwrite an existing configured `.env` file.
 
-> The `.env` file contains local configuration and private credentials and must never be committed to GitHub.
+### 5. Configure Neon development
 
----
-
-# ⚙️ Configuration
-
-## 7. Configure the Development Database
-
-GreenCycle uses PostgreSQL hosted on Neon.
-
-The project separates its database environments using Neon branches:
-
-| Environment | Database |
-|---|---|
-| **Development** | Neon `development` branch |
-| **Production** | Neon `production` branch |
-| **Automated Testing** | SQLite in memory |
-
-When connecting to Neon, use the designated `development` database branch rather than production. For an isolated local setup, a separate SQLite database may also be configured.
-
-Open the local `.env` file and configure the PostgreSQL credentials provided by Neon:
+Use the Neon `development` branch for local work.
 
 ```env
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://greencycle.test
+
 DB_CONNECTION=pgsql
-DB_HOST=NEON_HOST
+DB_HOST=YOUR_NEON_DEVELOPMENT_HOST
 DB_PORT=5432
 DB_DATABASE=neondb
-DB_USERNAME=NEON_USERNAME
-DB_PASSWORD=NEON_PASSWORD
+DB_USERNAME=YOUR_NEON_USERNAME
+DB_PASSWORD=YOUR_NEON_PASSWORD
 DB_SSLMODE=require
 ```
 
-Replace `NEON_HOST`, `NEON_USERNAME`, and `NEON_PASSWORD` with the credentials provided by Neon for the `development` branch.
+Replace the placeholders with the development database credentials.
 
-> Never include real Neon credentials, passwords, or connection information in the repository.
+If `DB_URL` is configured, ensure it points to the same intended development database. Do not leave a production connection URL in the local environment.
 
-The public `.env.example` file documents the required variables without including real secrets.
+The PHP PostgreSQL driver must be available for a PostgreSQL connection.
 
----
+### 6. Apply migrations and load reference data
 
-## 8. Clear Cached Configuration
-
-After modifying the `.env` file, clear Laravel's cached configuration:
+After checking that the configured connection is development:
 
 ```powershell
 php artisan config:clear
-```
-
----
-
-## 9. Verify the Database Connection
-
-Verify that Laravel can communicate with the configured Neon database:
-
-```powershell
+php artisan migrate
+php artisan db:seed --class=SeedTypeSeeder
+php artisan db:seed --class=ItemSeeder
 php artisan migrate:status
 ```
 
-If the connection is working correctly, Laravel will display the current migration status.
+The reference seeders provide seed types and catalog items.
 
----
+Never run `migrate:fresh` against production or a database containing data you need to retain.
 
-## 10. Run Migrations and Seeders
+### 7. Run the application
 
-Run pending migrations against the configured development database:
-
-```powershell
-php artisan migrate
-```
-
-If you need the sample seed types, run:
-
-```powershell
-php artisan db:seed
-```
-
-> **Destructive command:** `php artisan migrate:fresh --seed` drops all existing tables and recreates them. Use it **only on a disposable test database** after checking the active connection. Never run it against Neon production or a development database that contains data you need.
-
----
-
-# ▶ Execution
-
-## 11. Start Vite
-
-From `GreenCycle/`, run:
-
-```powershell
-npm.cmd run dev
-```
-
-Keep this terminal open while developing GreenCycle.
-
----
-
-## 12. Open GreenCycle
-
-If the Laravel application was registered using:
+With Herd:
 
 ```powershell
 herd link greencycle
 ```
 
-open the following address in the browser:
+Local address:
 
 ```text
 http://greencycle.test
 ```
 
-Laravel Herd serves the application automatically when configured.
-
-Otherwise, you can start Laravel manually with:
+Alternatively:
 
 ```powershell
 php artisan serve
 ```
 
+Use the address printed by the development server.
+
+For asset development, run in a separate terminal:
+
+```powershell
+npm.cmd run dev
+```
+
+For a compiled asset build:
+
+```powershell
+npm.cmd run build
+```
+
+The API can be tested using PowerShell, curl, Postman, or another HTTP client.
+
+---
+
+## ▶ Production Deployment
+
+Render runs the Docker application from the `main` branch.
+
+Repository deployment settings:
+
+| Setting | Value |
+|---|---|
+| Runtime | Docker |
+| Branch | `main` |
+| Application root | Repository root |
+| Dockerfile | `./Dockerfile` |
+| Docker context | `.` |
+| Health check | `/up` |
+| Automatic deployment trigger | After CI checks pass |
+
+Production configuration must use:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+DB_CONNECTION=pgsql
+DB_SSLMODE=require
+```
+
+Set `APP_KEY` and the Neon production connection credentials privately in Render Environment.
+
+Configure either the production `DB_URL` or the corresponding PostgreSQL connection variables. Check that no stale connection URL overrides the intended database.
+
+### Production startup
+
+`scripts/render-start.sh`:
+
+1. Prepares writable Laravel directories.
+2. Discovers Laravel packages.
+3. Runs pending migrations with `php artisan migrate --force`.
+4. Runs `SeedTypeSeeder` and `ItemSeeder`.
+5. Optimizes Laravel.
+6. Starts FrankenPHP using the Caddy configuration.
+
+The reference seeders use `updateOrCreate` so repeated startup does not intentionally duplicate reference entries.
+
+Production startup does not create demo accounts or grant test coins.
+
+Keep Neon environments separate:
+
+| Environment | Purpose |
+|---|---|
+| `development` | Local development |
+| `production` | Render and evaluation |
+| SQLite in memory | Automated tests |
+
 ---
 
 ## Testing and Verification
 
-After installing and configuring GreenCycle, run the following commands from the repository root.
+### Automated checks
 
-### Database and Migration Status
-
-Verify that Laravel can connect to the configured database and review the current migration status:
-
-```powershell
-php artisan migrate:status
-```
-
-### Automated Tests
-
-Run the Laravel automated test suite:
+Run from the repository root:
 
 ```powershell
 php artisan test
-```
-
-### PHP Formatting
-
-Check PHP formatting with Laravel Pint:
-
-```powershell
 .\vendor\bin\pint --test
-```
-
-To automatically correct formatting issues:
-
-```powershell
-.\vendor\bin\pint
-```
-
-### Frontend Build (optional for Sprint 2 review)
-
-Although Fetch integration is outside this Sprint, frontend assets can be verified using:
-
-```powershell
-npm.cmd ci
 npm.cmd run build
+php artisan route:list --path=api
 ```
+
+The API route list contains 14 endpoints.
+
+Automated tests cover authentication, authorization, tree operations, harvesting, purchases, inventory, item use, and data relationships.
+
+### Continuous integration
+
+GitHub Actions defines two jobs:
+
+- **Laravel quality checks:** Composer validation, dependency installation, Pint, asset build, and automated tests.
+- **Docker image build:** builds the production image after the quality job succeeds.
+
+Check the current GitHub Actions run for the final commit. Earlier local test results do not replace the final CI result.
+
+### Manual production verification
+
+On December 2, 2026, the following flows were exercised against Render:
+
+- Registration and login.
+- Retrieval of the authenticated user.
+- Catalog and inventory queries.
+- Planting, listing, viewing, and caring for trees.
+- Rejection of harvesting an active tree.
+- Successful harvesting and rejection of a second harvest.
+- Purchase and retry using the same idempotency key.
+- Verification that the retry preserved the coin balance and inventory quantity.
+- Healing item use and inventory consumption.
+- Tree deletion.
+- Logout followed by a protected request returning 401.
+
+For the recorded harvest test, tree 5 was manually prepared in Neon with level 10 and status `MATURE`.
+
+For the recorded healing test, tree 6 was manually prepared with health 70. Item use returned health 90 and remaining quantity zero. That tree was subsequently deleted.
+
+These SQL updates prepared specific test conditions; they do not demonstrate automatic growth or health deterioration.
+
+Recorded examples are historical snapshots. For a new test run, use the IDs and tokens returned by your own requests.
 
 ---
 
-### Project Verification
+## Demo Access and Evaluation
 
-The following results were verified on the integrated `develop` branch:
+Dedicated demonstration account:
 
-| Check | Result |
-|---|---|
-| `composer install` | Completed successfully |
-| `php artisan migrate` | No pending migrations in the configured local environment |
-| `php artisan test` | **43 passed, 127 assertions** |
-| `.\vendor\bin\pint --test` | **PASS, 63 files** |
-| `php artisan route:list --path=api` | **9 routes** |
+```text
+demo@greencycle.example
+```
 
-**For fresh migration validation:** the Sprint 2 guide requests a clean migration run. Perform it only against a disposable database. A successful `php artisan migrate` on an existing database does not prove `migrate:fresh` has been tested.
+The password must be supplied privately with the course submission. It is not published in this repository.
+
+An evaluator can also register a new account using a unique email address and a password of at least eight characters.
+
+New accounts start with zero coins. Purchase tests require sufficient coins, and healing tests require an owned active tree with health below 100 and an available inventory item.
+
+For a complete test flow:
+
+1. Register a unique account.
+2. Log in and retain the token privately.
+3. Retrieve the user, catalog, and inventory.
+4. Plant a tree and use the returned ID.
+5. List and retrieve the tree.
+6. Care for it, respecting the cooldown.
+7. Harvest when the tree reaches `MATURE`.
+8. Purchase an item using a new UUID key.
+9. Retry that purchase with the same key to verify duplicate protection.
+10. Use the item on a suitable active tree.
+11. Delete a disposable owned tree.
+12. Log out.
+13. Verify that the revoked token returns 401 on a protected route.
+
+The API document submitted with the project explains request parameters, response examples, expected HTTP codes, and prerequisites for all 14 endpoints.
 
 ---
 
 ## Security
 
-The following information must never be committed or published:
+Do not commit or publish:
 
-- `.env`
-- Real Neon database credentials
-- Database connection strings
-- `APP_KEY`
-- GitHub tokens
-- Passwords
-- API keys
-- Private credentials
+- `.env` files containing private configuration.
+- Database passwords or connection strings.
+- `APP_KEY`.
+- Authentication tokens.
+- API keys.
+- Personal or demo passwords.
 
-Only `.env.example` should be included in the repository to document the environment variables required by the project.
+Use `.env.example` to document configuration without secrets.
 
-Before committing changes, verify the repository status:
+Check staged changes before committing:
 
 ```powershell
 git status
+git diff --cached
 ```
-
-The local `.env` file should not appear among the files to be committed.
 
 ---
 
-## Demo Credentials
+## Resources & Attribution
 
-Demo credentials will only be included if they are required and allowed for the Sprint delivery.
+The project uses Laravel, Laravel Sanctum, PHPUnit, Laravel Pint, Vite, GitHub Actions, Neon, Render, and FrankenPHP.
 
-Personal accounts and personal credentials must never be used as demo credentials.
+AI-assisted tools were used to support technical explanations, debugging, documentation, and test planning.
 
-If demo credentials are required, provide only dedicated nonpersonal demonstration accounts.
+The team remains responsible for reviewing the implementation, verifying results, and explaining project decisions.
 
 ---
 
 <p align="center">
-  <!-- Graphic identifier used to close the README -->
   <img src="docs/imgs/gcycle_color.png" alt="GreenCycle Color Logo" width="300">
 </p>
 
