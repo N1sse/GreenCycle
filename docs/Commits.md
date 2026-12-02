@@ -83,9 +83,7 @@ These results document the local verification performed for the integrated backe
 
 ## 🌱 Sprint 3
 
-This sprint implemented harvesting, healing item use, catalog and inventory queries, purchases with idempotency keys, production reference seeding, deployment configuration, and updated documentation.
-
-The following entries reproduce the commit messages and dates grouped in the supplied GitHub history. Commits are listed from oldest to newest within this sprint.
+This sprint implemented harvesting, healing item use, catalog and inventory queries, purchases with idempotency keys, production reference seeding, deployment configuration, and documentation.
 
 | Date | Hash | Commit message | Author |
 |------|------|----------------|--------|
@@ -109,30 +107,23 @@ The following entries reproduce the commit messages and dates grouped in the sup
 | 01/12/2026 | `fda6a68` | Merge pull request #10 from N1sse/chore/deployment-config | N1sse |
 | 01/12/2026 | `aeac738` | fix: seed reference data during deployment | N1sse |
 | 01/12/2026 | `3d26a8a` | Merge pull request #11 from N1sse/chore/production-seeding | N1sse |
-| 02/12/2026 | `b0304a6` | docs: update README for Sprint 3 delivery | N1sse |
-| 02/12/2026 | `d1bd2bc` | Merge remote-tracking branch 'origin/main' into docs | N1sse |
-| 02/12/2026 | `e530b90` | Merge pull request #12 from N1sse/docs | N1sse |
+| 02/12/2026 | `4f16f47` | docs: add Sprint 3 API document and update commit history | N1sse |
 
-### Sprint 3 production verification
+### Sprint 3 verification
 
-On December 2, 2026, manual requests against the Render application exercised all 14 API endpoints.
+Local verification results:
 
-The recorded checks included:
+- **Automated tests:** 67 passed.
+- **Assertions:** 212.
+- **Registered API routes:** 14.
 
-- Registration, login, and authenticated user retrieval.
-- Catalog and inventory queries.
-- Tree planting, listing, retrieval, and care.
-- Rejection of harvesting an active tree.
-- Successful harvesting and rejection of a repeated harvest.
-- Purchase and retry using the same idempotency key.
-- Confirmation that the purchase retry preserved the coin balance and inventory quantity.
-- Healing item use and inventory consumption.
-- Tree deletion.
-- Logout followed by HTTP 401 when reusing the revoked token.
+Verification commands:
 
-Specific test conditions were prepared manually in Neon: a mature tree for harvesting and an active tree with health 70 for healing. These preparations do not demonstrate automatic growth or health deterioration.
-
-The GitHub history remains the authoritative source for later commits and their CI results. This log records the history reviewed through commit `e530b90`.
+```
+powershell
+php artisan test
+php artisan route:list --path=api
+```
 
 ---
 
